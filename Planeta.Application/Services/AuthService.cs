@@ -88,4 +88,31 @@ public class AuthService : IAuthService
 
         return new AuthResponse(token, user.UserName, user.Role.Name);
     }
+
+    public async Task<AuthResponse> GoogleLoginAsync(string email, string name, string googleId)
+    {
+        var user = await _userRepository.GetUserByEmailAsync(email);
+
+        bool hasAnyUser = (await _userRepository.GetUsersAsync()).Any();
+
+        string tagetRoleName = hasAnyUser ? "Customer" : "Admin";
+
+        int assignedRoleId = await _userRepository.GetRoleIdByNameAsync(tagetRoleName);
+
+        if(user == null)
+        {
+            user = new User
+            {
+                Email = email,
+                UserName = name,
+                Created = DateTime.UtcNow,
+                RoleId = assignedRoleId
+            };
+        }
+
+        await _userRepository.AddAsync(user);
+        await _userRepository.SaveChangesAsync();
+
+        return new AuthResponse(_jwtProvider.GenerateToken(user).ToString(), user.UserName, tagetRoleName);
+    }
 }

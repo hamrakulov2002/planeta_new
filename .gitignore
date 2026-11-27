@@ -6,3 +6,13 @@
 .rider/
 .idea/
 *.user
+# .NET build artifacts and secrets
+bin/
+obj/
+appsettings.*.json
+!appsettings.json
+
+bin/
+obj/
+publish/
+appsettings.Development.json
